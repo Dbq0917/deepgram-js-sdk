@@ -23,6 +23,17 @@
             },
             "default": "./dist/cjs/index.js"
         },
+        "./concurrency": {
+            "import": {
+                "types": "./dist/esm/concurrency/index.d.mts",
+                "default": "./dist/esm/concurrency/index.mjs"
+            },
+            "require": {
+                "types": "./dist/cjs/concurrency/index.d.ts",
+                "default": "./dist/cjs/concurrency/index.js"
+            },
+            "default": "./dist/cjs/concurrency/index.js"
+        },
         "./agent": {
             "import": {
                 "types": "./dist/esm/api/resources/agent/exports.d.mts",

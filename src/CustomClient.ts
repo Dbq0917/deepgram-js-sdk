@@ -20,6 +20,8 @@ import { V2Socket as ListenV2Socket } from "./api/resources/listen/resources/v2/
 import { V1Socket as SpeakV1Socket } from "./api/resources/speak/resources/v1/client/Socket.js";
 import { V2Socket as SpeakV2Socket } from "./api/resources/speak/resources/v2/client/Socket.js";
 import { mergeHeaders } from "./core/headers.js";
+import { getTranscriptionConcurrency } from "./concurrency/coordinate.js";
+import type { TranscriptionConcurrency } from "./concurrency/gate.js";
 import { fromJson } from "./core/json.js";
 import * as core from "./core/index.js";
 import * as websocketEvents from "./core/websocket/events.js";
@@ -450,6 +452,24 @@ export class CustomDeepgramClient extends DeepgramClient {
      */
     public get sessionId(): string {
         return this._sessionId;
+    }
+
+    /**
+     * The cross-process transcription gate configured for this client, when
+     * `concurrency` (or one of its aliases) is enabled.
+     */
+    public get transcriptionConcurrency(): TranscriptionConcurrency | undefined {
+        return getTranscriptionConcurrency(this._options.fetcher);
+    }
+
+    /** Alias for `transcriptionConcurrency`. */
+    public get concurrencyGate(): TranscriptionConcurrency | undefined {
+        return this.transcriptionConcurrency;
+    }
+
+    /** Alias for `transcriptionConcurrency`. */
+    public get transcriptionGate(): TranscriptionConcurrency | undefined {
+        return this.transcriptionConcurrency;
     }
 
     /**

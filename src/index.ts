@@ -14,5 +14,6 @@ export { CustomDeepgramClient as DeepgramClient } from "./CustomClient.js";
 export type { CustomDeepgramClientOptions, WebSocketAgentArg } from "./CustomClient.js";
 export { DeepgramEnvironment, type DeepgramEnvironmentUrls } from "./environments.js";
 export { DeepgramError, DeepgramTimeoutError } from "./errors/index.js";
+export * from "./concurrency/index.js";
 export * from "./transport.js";
 export * from "./exports.js";

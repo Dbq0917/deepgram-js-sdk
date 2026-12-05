@@ -8,5 +8,8 @@ examples/browser/deepgram.js
 # generated report out of biome's lint set, which honors .gitignore.
 coverage
 
+# Harness metadata written beside the workspace (not part of the package).
+/artifacts
+
 # Local Claude Code settings (per-machine permissions; not shared)
 .claude/settings.local.json

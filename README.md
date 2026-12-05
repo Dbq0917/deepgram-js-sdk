@@ -385,6 +385,66 @@ const response = await client.listen.v1.media.transcribeFile(audioData, {
 });
 ```
 
+### Cross-Process Transcription Concurrency
+
+When several worker processes submit recording transcriptions against the same
+Deepgram account, enable the shared transcription gate. In-flight
+`POST /v1/listen` and `POST /v2/listen` calls are capped across every process
+that uses the same account and state directory. The default state directory
+lives under the OS temp directory, so workers started from different working
+directories still coordinate:
+
+```typescript
+const client = new DeepgramClient({
+  concurrency: {
+    maxConcurrent: 2,
+    // Optional: pin the shared location (for example, a mounted runtime dir).
+    stateDir: "/var/run/my-transcribers",
+    // Optional: share a namespace when custom auth providers are in use.
+    namespace: "nightly-recordings",
+  },
+});
+
+const response = await client.listen.v1.media.transcribeFile(
+  createReadStream("audio.wav"),
+  { model: "nova-3" },
+);
+```
+
+The same library can also be used directly:
+
+```typescript
+import { TranscriptionConcurrency } from "@deepgram/sdk/concurrency";
+
+const gate = new TranscriptionConcurrency({ maxConcurrent: 2, namespace: "nightly" });
+
+const response = await gate.run(() =>
+  client.listen.v1.media.transcribeFile(audioData, { model: "nova-3" }),
+);
+```
+
+The gate is opt-in. It writes one small lease file per in-flight call and
+reclaims a lease when its owner process is gone or the lease expires, so a
+killed worker cannot strand a slot. Aborting a request while it is still queued
+rejects the wait without sending the network call. Every call releases its slot
+in a `finally` block, on success and failure. A `429` response records a shared
+cooldown with exponential jitter, and each worker adds its own wait spread so
+they do not retry on the same tick.
+
+Set `maxConcurrent` (or one of its aliases such as
+`maxConcurrentTranscriptions`) on the client. The following environment
+variables provide the same defaults without code changes:
+
+- `DEEPGRAM_MAX_CONCURRENT_TRANSCRIPTIONS` or `DEEPGRAM_CONCURRENCY`
+- `DEEPGRAM_CONCURRENCY_DIR` (shared state directory)
+- `DEEPGRAM_CONCURRENCY_NAMESPACE` (shared account namespace)
+- `DEEPGRAM_CONCURRENCY_LEASE_MS`, `DEEPGRAM_CONCURRENCY_BACKOFF_MS`,
+  `DEEPGRAM_CONCURRENCY_BACKOFF_MAX_MS`, `DEEPGRAM_CONCURRENCY_SPREAD_MS`
+
+Cross-process coordination requires the Node.js filesystem. Leave the option
+disabled in browser and web-worker runtimes; the shared state API is not
+available there.
+
 ### Canceling a WebSocket Connection (AbortSignal)
 
 All real-time `connect()` methods — `listen.v1.connect()`, `listen.v2.connect()`,
