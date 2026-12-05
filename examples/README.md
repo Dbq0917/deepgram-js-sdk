@@ -22,6 +22,7 @@ This directory contains comprehensive examples demonstrating how to use the Deep
 - **40-abortsignal-cancellation.ts** - Safely cancel a WebSocket connection with AbortSignal
 - **41-transcription-live-reconnect.ts** - Production-grade reconnection for live transcription (backoff with jitter, close-code handling, audio buffering)
 - **43-transcription-live-configure.ts** - Update Nova-3 keyterms and formatting during a live stream
+- **45-transcription-live-captions.ts** - Durable, idempotent live captions (dedup on reconnect, in-place interims, crash-safe JSONL journal)
 
 ### Voice Agent
 - **09-voice-agent.ts** - Voice Agent configuration and usage
